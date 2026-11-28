@@ -5,6 +5,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import com.example.elderlysupport.ui.PressButton
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.example.elderlysupport.medicine.MedicineExpiry
+import com.example.elderlysupport.medicine.ExpiryStatus
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,6 +41,11 @@ fun SchermataProva() {
     val dao = remember { AppDatabase.getDatabase(context).farmacoDao() }
     val scope = rememberCoroutineScope()
     val medicines by remember { dao.getTutti() }.collectAsState(initial = emptyList())
+    var detailId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val today = LocalDate.now()
+    val sortedMedicines = remember(medicines, today) {
+        medicines.sortedBy { MedicineExpiry.fromStorage(it.scadenza)?.status(today)?.ordinal ?: Int.MAX_VALUE }
+    }
     var scanner by rememberSaveable { mutableStateOf(false) }
     var manual by rememberSaveable { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Farmaco?>(null) }
@@ -70,7 +79,16 @@ fun SchermataProva() {
             ) {
                 item { Text("I miei farmaci", Modifier.padding(top = 8.dp), style = type.headlineLarge) }
                 item {
-                    Surface(shape = RoundedCornerShape(24.dp), color = Pine, contentColor = Mint) {
+                    if (medicines.isNotEmpty()) {
+                        Surface(onClick = { scanner = true }, shape = RoundedCornerShape(16.dp), color = Pine, contentColor = Mint) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                MedicineArtwork(Modifier.size(46.dp))
+                                Text("Apri scanner", Modifier.weight(1f), style = type.titleMedium)
+                                Text("›", style = type.headlineMedium)
+                            }
+                        }
+                    } else Surface(shape = RoundedCornerShape(24.dp), color = Pine, contentColor = Mint) {
                         Column(Modifier.fillMaxWidth().padding(20.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Scansiona la confezione", Modifier.weight(1f), style = type.headlineMedium)
@@ -104,12 +122,15 @@ fun SchermataProva() {
                 if (medicines.isEmpty()) item {
                     Text("Nessun farmaco salvato. Scansiona una confezione o inserisci il nome a mano.", color = palette.onSurfaceVariant)
                 }
-                items(medicines, key = { it.id }) { medicine ->
-                    Surface(shape = RoundedCornerShape(16.dp), color = palette.surface, border = BorderStroke(1.dp, palette.outlineVariant)) {
-                        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+                items(sortedMedicines, key = { it.id }) { medicine ->
+                    Surface(onClick = { detailId = medicine.id }, shape = RoundedCornerShape(16.dp),
+                        color = palette.surface, border = BorderStroke(1.dp, palette.outlineVariant)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(medicine.nome, style = type.titleMedium)
-                            Text(medicine.scadenza?.let { "Scadenza · ${formatExpiry(it)}" } ?: "Scadenza non indicata", color = palette.onSurfaceVariant)
-                            TextButton(onClick = { toDelete = medicine }, modifier = Modifier.align(Alignment.End)) { Text("Elimina") }
+                            Text(medicine.scadenza?.let { "Scadenza · ${formatExpiry(it)}" } ?: "Scadenza non indicata",
+                                color = palette.onSurfaceVariant)
+                            ExpiryBadge(MedicineExpiry.fromStorage(medicine.scadenza)?.status(today))
+                            if (medicine.esempio) Text("Dati di esempio", style = type.labelMedium, color = palette.onSurfaceVariant)
                         }
                     }
                 }
@@ -120,6 +141,16 @@ fun SchermataProva() {
         manual = false
         scope.launch { dao.inserisci(Farmaco(nome = name, scadenza = expiry)) }
     })
+    medicines.firstOrNull { it.id == detailId }?.let { medicine ->
+        AlertDialog(onDismissRequest = { detailId = null }, title = { Text(medicine.nome) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(medicine.scadenza?.let { "Scadenza · ${formatExpiry(it)}" } ?: "Scadenza non indicata")
+                ExpiryBadge(MedicineExpiry.fromStorage(medicine.scadenza)?.status(today))
+                if (medicine.esempio) Text("Dati di esempio")
+            } },
+            confirmButton = { TextButton(onClick = { detailId = null }) { Text("Chiudi") } },
+            dismissButton = { TextButton(onClick = { detailId = null; toDelete = medicine }) { Text("Elimina") } })
+    }
     toDelete?.let { medicine ->
         AlertDialog(onDismissRequest = { toDelete = null }, title = { Text("Eliminare il farmaco?") },
             text = { Text(medicine.nome) }, dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Annulla") } },
@@ -149,4 +180,19 @@ private fun formatExpiry(value: String): String = try {
     else LocalDate.parse(value).format(dayDisplay)
 } catch (_: DateTimeParseException) {
     value
+}
+
+
+@Composable
+private fun ExpiryBadge(status: ExpiryStatus?) {
+    val palette = MaterialTheme.colorScheme
+    val expired = status == ExpiryStatus.EXPIRED
+    if (!expired && status != ExpiryStatus.EXPIRING_SOON) return
+    val dark = isSystemInDarkTheme()
+    Surface(shape = RoundedCornerShape(8.dp),
+        color = if (expired) palette.errorContainer else if (dark) Color(0xFF503C18) else Color(0xFFFFEBC4),
+        contentColor = if (expired) palette.onErrorContainer else if (dark) Color(0xFFFFDF99) else Color(0xFF664500)) {
+        Text(if (expired) "Scaduto" else "In scadenza", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelMedium)
+    }
 }

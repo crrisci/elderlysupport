@@ -1,6 +1,7 @@
 package com.example.elderlysupport.medicine
 
 import com.example.elderlysupport.ui.PressButton
+import android.graphics.Rect
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,6 +35,9 @@ fun MedicineScannerScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    var reviewUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var labelBounds by rememberSaveable { mutableStateOf<Rect?>(null) }
+    var showText by rememberSaveable { mutableStateOf(false) }
     var pendingPhotoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var loading by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -44,6 +48,8 @@ fun MedicineScannerScreen(
     var attempted by rememberSaveable { mutableStateOf(false) }
 
     fun process(uri: Uri) {
+        reviewUri = null
+        showText = false
         recognizedText = ""
         name = ""
         expiryInput = ""
@@ -53,7 +59,10 @@ fun MedicineScannerScreen(
         MedicineOcr.recognize(context, uri) { result ->
             loading = false
             result.fold(
-                onSuccess = { proposal ->
+                onSuccess = { review ->
+                    val proposal = review.proposal
+                    reviewUri = uri
+                    labelBounds = review.labelBounds
                     recognizedText = proposal.originalOcrText
                     name = proposal.proposedName.orEmpty()
                     expiryInput = proposal.proposedExpiry?.displayValue().orEmpty()
@@ -121,11 +130,13 @@ fun MedicineScannerScreen(
 
             if (recognizedText.isNotBlank()) {
                 Text("Controlla e correggi i dati", fontWeight = FontWeight.Bold)
+                reviewUri?.let { LabelPreview(it, labelBounds) }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("Nome farmaco") },
                     singleLine = true,
+                    supportingText = if (name.isBlank()) ({ Text("Nome non letto. Copialo dalla confezione.") }) else null,
                     isError = attempted && !validName,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -135,6 +146,7 @@ fun MedicineScannerScreen(
                     label = { Text("Scadenza (MM/AAAA o GG/MM/AAAA)") },
                     placeholder = { Text("12/2027") },
                     singleLine = true,
+                    supportingText = if (expiryInput.isBlank()) ({ Text("Scadenza non letta. Copiala dalla confezione.") }) else null,
                     isError = attempted && parsedExpiry == null,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -160,10 +172,10 @@ fun MedicineScannerScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Conferma farmaco") }
+                ) { Text("Salva farmaco") }
                 HorizontalDivider()
-                Text("Testo originale letto (per verifica)", fontWeight = FontWeight.Bold)
-                Text(recognizedText)
+                TextButton(onClick = { showText = !showText }) { Text(if (showText) "Nascondi testo letto" else "Mostra testo letto") }
+                if (showText) Text(recognizedText)
             }
         }
     }
