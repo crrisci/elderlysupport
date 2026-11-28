@@ -1,5 +1,6 @@
 package com.example.elderlysupport.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -12,7 +13,8 @@ data class Farmaco(
     val nome: String,
     val codiceAic: String? = null,
     val scadenza: String? = null,
-    val fotoPath: String? = null
+    val fotoPath: String? = null,
+    @ColumnInfo(defaultValue = "0") val esempio: Boolean = false
 )
 
 @Entity(

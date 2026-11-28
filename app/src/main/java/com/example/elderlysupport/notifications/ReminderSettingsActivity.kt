@@ -2,6 +2,7 @@ package com.example.elderlysupport.notifications
 
 import com.example.elderlysupport.R
 
+import com.example.elderlysupport.ui.PressButton
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Intent
@@ -106,7 +107,7 @@ class ReminderSettingsActivity : ComponentActivity() {
                     Availability.APP_DISABLED -> R.string.status_app_disabled
                     Availability.CHANNEL_DISABLED -> R.string.status_channel_disabled
                 }))
-                Button(onClick = {
+                PressButton(onClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         notifications.availability() == Availability.PERMISSION_REQUIRED
                     ) permissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)

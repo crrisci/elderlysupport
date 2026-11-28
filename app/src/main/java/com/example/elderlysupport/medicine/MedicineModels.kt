@@ -33,8 +33,18 @@ data class MedicineExpiry(val month: YearMonth, val date: LocalDate? = null) {
         }
     }
 
-    private companion object {
-        val dayFormat = DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ITALY)
-        val monthFormat = DateTimeFormatter.ofPattern("MM/uuuu", Locale.ITALY)
+    companion object {
+        fun fromStorage(value: String?): MedicineExpiry? {
+            if (value.isNullOrBlank()) return null
+            return try {
+                if (value.length == 7) MedicineExpiry(YearMonth.parse(value))
+                else LocalDate.parse(value).let { MedicineExpiry(YearMonth.from(it), it) }
+            } catch (_: java.time.format.DateTimeParseException) {
+                MedicineParser.readExpiry(value)
+            }
+        }
+
+        private val dayFormat = DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ITALY)
+        private val monthFormat = DateTimeFormatter.ofPattern("MM/uuuu", Locale.ITALY)
     }
 }

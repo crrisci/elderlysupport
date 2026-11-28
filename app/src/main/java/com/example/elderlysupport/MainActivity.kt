@@ -1,6 +1,7 @@
 package com.example.elderlysupport
 
 import android.os.Bundle
+import com.example.elderlysupport.ui.AppEntry
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ElderlySupportTheme {
-                SchermataProva()
+                AppEntry(freshLaunch = savedInstanceState == null) { SchermataProva() }
             }
         }
     }
