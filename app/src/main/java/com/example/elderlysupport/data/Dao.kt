@@ -19,6 +19,9 @@ interface FarmacoDao {
     @Delete
     suspend fun elimina(farmaco: Farmaco)
 
+    @Query("SELECT * FROM farmaco WHERE id = :id")
+    suspend fun getPerId(id: Long): Farmaco?
+
     @Query("SELECT * FROM farmaco ORDER BY nome ASC")
     fun getTutti(): Flow<List<Farmaco>>
 }
@@ -29,11 +32,20 @@ interface PromemoriaDao {
     @Insert
     suspend fun inserisci(promemoria: Promemoria): Long
 
+    @Update
+    suspend fun aggiorna(promemoria: Promemoria)
+
     @Delete
     suspend fun elimina(promemoria: Promemoria)
 
+    @Query("SELECT * FROM promemoria WHERE id = :id")
+    suspend fun getPerId(id: Long): Promemoria?
+
     @Query("SELECT * FROM promemoria WHERE farmacoId = :farmacoId")
     fun getPerFarmaco(farmacoId: Long): Flow<List<Promemoria>>
+
+    @Query("SELECT * FROM promemoria ORDER BY ora ASC, minuto ASC")
+    fun osservaTutti(): Flow<List<Promemoria>>
 
     @Query("SELECT * FROM promemoria")
     suspend fun getTutti(): List<Promemoria>
@@ -44,6 +56,9 @@ interface ContattoDao {
 
     @Insert
     suspend fun inserisci(contatto: ContattoEmergenza): Long
+
+    @Update
+    suspend fun aggiorna(contatto: ContattoEmergenza)
 
     @Delete
     suspend fun elimina(contatto: ContattoEmergenza)
