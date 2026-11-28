@@ -62,13 +62,13 @@ fun SchermataProva() {
         ) {
             item {
                 Box(
-                    modifier = Modifier.size(48.dp).background(Pine, RoundedCornerShape(13.dp)),
+                    modifier = Modifier.size(54.dp).background(Pine, RoundedCornerShape(15.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
                         painter = painterResource(R.drawable.es_monogram),
                         contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.width(36.dp)
+                        modifier = Modifier.size(40.dp, 36.dp)
                     )
                 }
             }
