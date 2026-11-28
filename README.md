@@ -32,8 +32,8 @@ Oggi su `main` si può provare un’app Android che salva i farmaci inseriti a m
 1. Clonare la repository privata con un account autorizzato e aprire la cartella principale `elderlysupport` in Android Studio.
 2. Installare dal gestore SDK la piattaforma **Android API 37** e usare **JDK 25** per Gradle. Attendere la sincronizzazione del progetto.
 3. Selezionare il modulo **app** e un emulatore o telefono con **Android 8.0 (API 26)** o successivo, quindi premere **Run ▶**.
-4. Nella schermata iniziale inserire un nome di esempio, aggiungere una scadenza e premere **Salva farmaco**. Riaprire l’app per verificare che il farmaco sia ancora in elenco.
-5. Premere **Scansiona farmaco**, scattare una foto o sceglierla dalla galleria. Controllare nome e scadenza sulla confezione, correggere eventuali errori e premere **Conferma farmaco** per aggiungerlo all’elenco.
+4. Nella schermata iniziale premere **Inserisci a mano**, inserire un nome di esempio, aggiungere una scadenza e premere **Salva farmaco**. Riaprire l’app per verificare che il farmaco sia ancora in elenco.
+5. Premere **Apri scanner**, scattare una foto o sceglierla dalla galleria. Controllare nome e scadenza sulla confezione, correggere eventuali errori e premere **Conferma farmaco** per aggiungerlo all’elenco.
 6. Aprire **Promemoria farmaci → Invia notifica di prova**. Su Android 13 o successivo, concedere il permesso quando richiesto. Aprire il pannello notifiche e toccare **Promemoria di prova** per tornare all’app.
 
 Per compilare l’APK di debug ed eseguire i test unitari dalla cartella principale:
