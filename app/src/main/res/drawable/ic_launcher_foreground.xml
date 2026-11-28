@@ -1,6 +1,6 @@
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/es_monogram"
-    android:insetLeft="24%"
-    android:insetRight="24%"
-    android:insetTop="26.71%"
-    android:insetBottom="26.71%" />
+    android:insetLeft="30%"
+    android:insetRight="30%"
+    android:insetTop="32.08%"
+    android:insetBottom="32.08%" />

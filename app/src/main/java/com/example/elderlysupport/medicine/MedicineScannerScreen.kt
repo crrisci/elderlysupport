@@ -1,5 +1,6 @@
 package com.example.elderlysupport.medicine
 
+import com.example.elderlysupport.ui.PressButton
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,7 +93,7 @@ fun MedicineScannerScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text("Fotografa il nome e la data di scadenza presenti sulla confezione.")
-            Button(
+            PressButton(
                 enabled = !loading && !submitting,
                 onClick = {
                     try {
@@ -146,7 +147,7 @@ fun MedicineScannerScreen(
                     Text(status, fontWeight = FontWeight.SemiBold)
                 }
                 Text("La lettura automatica può sbagliare: verifica sempre la confezione.")
-                Button(
+                PressButton(
                     enabled = !submitting,
                     onClick = {
                         attempted = true

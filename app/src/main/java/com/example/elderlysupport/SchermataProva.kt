@@ -1,12 +1,11 @@
 package com.example.elderlysupport
 
 import android.content.Intent
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import com.example.elderlysupport.ui.PressButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,78 +41,76 @@ fun SchermataProva() {
     var manual by rememberSaveable { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Farmaco?>(null) }
 
-    if (scanner) {
-        BackHandler { scanner = false }
-        MedicineScannerScreen(onMedicineConfirmed = {
-            scope.launch {
-                dao.inserisci(Farmaco(nome = it.name, scadenza = it.expiry.storageValue()))
-                scanner = false
-            }
-        })
-        return
-    }
-    val palette = MaterialTheme.colorScheme
-    val type = MaterialTheme.typography
-    Scaffold(containerColor = palette.background) { inset ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(inset),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item {
-                Box(
-                    modifier = Modifier.size(54.dp).background(Pine, RoundedCornerShape(15.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.es_monogram),
-                        contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.size(40.dp, 36.dp)
-                    )
+    BackHandler(enabled = scanner) { scanner = false }
+    AnimatedContent(
+        targetState = scanner,
+        transitionSpec = {
+            val direction = if (targetState) 1 else -1
+            (fadeIn(tween(200)) + slideInHorizontally(tween(220)) { direction * it / 10 })
+                .togetherWith(fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { -direction * it / 12 })
+        },
+        label = "Navigazione scanner"
+    ) { showScanner ->
+        if (showScanner) {
+            MedicineScannerScreen(onMedicineConfirmed = {
+                scope.launch {
+                    dao.inserisci(Farmaco(nome = it.name, scadenza = it.expiry.storageValue()))
+                    scanner = false
                 }
-            }
-            item { Text("I miei farmaci", Modifier.padding(top = 8.dp), style = type.headlineLarge) }
-            item {
-                Surface(shape = RoundedCornerShape(24.dp), color = Pine, contentColor = Mint) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Scansiona la confezione", Modifier.weight(1f), style = type.headlineMedium)
-                            MedicineArtwork(Modifier.size(98.dp))
-                        }
-                        Button(onClick = { scanner = true }, colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Pine)) {
-                            Text("Apri scanner")
+            })
+            return@AnimatedContent
+        }
+        val palette = MaterialTheme.colorScheme
+        val type = MaterialTheme.typography
+        Scaffold(containerColor = palette.background) { inset ->
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(inset),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item { Text("I miei farmaci", Modifier.padding(top = 8.dp), style = type.headlineLarge) }
+                item {
+                    Surface(shape = RoundedCornerShape(24.dp), color = Pine, contentColor = Mint) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Scansiona la confezione", Modifier.weight(1f), style = type.headlineMedium)
+                                MedicineArtwork(Modifier.size(98.dp))
+                            }
+                            PressButton(onClick = { scanner = true }, colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Pine)) {
+                                Text("Apri scanner")
+                            }
                         }
                     }
                 }
-            }
-            item {
-                OutlinedCard(
-                    onClick = { context.startActivity(Intent(context, ReminderSettingsActivity::class.java)) },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.outlinedCardColors(containerColor = palette.surface)
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Promemoria farmaci", style = type.titleMedium)
-                            Text("Prova una notifica", color = palette.onSurfaceVariant, style = type.bodyMedium)
+                item {
+                    OutlinedCard(
+                        onClick = { context.startActivity(Intent(context, ReminderSettingsActivity::class.java)) },
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.outlinedCardColors(containerColor = palette.surface)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Promemoria farmaci", style = type.titleMedium)
+                                Text("Prova una notifica", color = palette.onSurfaceVariant, style = type.bodyMedium)
+                            }
+                            Text("›", style = type.headlineMedium)
                         }
-                        Text("›", style = type.headlineMedium)
                     }
                 }
-            }
-            item {
-                Text("Farmaci salvati", Modifier.padding(top = 8.dp), style = type.headlineMedium)
-                TextButton(onClick = { manual = true }) { Text("+  Inserisci a mano") }
-            }
-            if (medicines.isEmpty()) item {
-                Text("Nessun farmaco salvato. Scansiona una confezione o inserisci il nome a mano.", color = palette.onSurfaceVariant)
-            }
-            items(medicines, key = { it.id }) { medicine ->
-                Surface(shape = RoundedCornerShape(16.dp), color = palette.surface, border = BorderStroke(1.dp, palette.outlineVariant)) {
-                    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
-                        Text(medicine.nome, style = type.titleMedium)
-                        Text(medicine.scadenza?.let { "Scadenza · ${formatExpiry(it)}" } ?: "Scadenza non indicata", color = palette.onSurfaceVariant)
-                        TextButton(onClick = { toDelete = medicine }, modifier = Modifier.align(Alignment.End)) { Text("Elimina") }
+                item {
+                    Text("Farmaci salvati", Modifier.padding(top = 8.dp), style = type.headlineMedium)
+                    TextButton(onClick = { manual = true }) { Text("+  Inserisci a mano") }
+                }
+                if (medicines.isEmpty()) item {
+                    Text("Nessun farmaco salvato. Scansiona una confezione o inserisci il nome a mano.", color = palette.onSurfaceVariant)
+                }
+                items(medicines, key = { it.id }) { medicine ->
+                    Surface(shape = RoundedCornerShape(16.dp), color = palette.surface, border = BorderStroke(1.dp, palette.outlineVariant)) {
+                        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+                            Text(medicine.nome, style = type.titleMedium)
+                            Text(medicine.scadenza?.let { "Scadenza · ${formatExpiry(it)}" } ?: "Scadenza non indicata", color = palette.onSurfaceVariant)
+                            TextButton(onClick = { toDelete = medicine }, modifier = Modifier.align(Alignment.End)) { Text("Elimina") }
+                        }
                     }
                 }
             }
@@ -140,7 +137,7 @@ private fun ManualMedicineDialog(onClose: () -> Unit, onSave: (String, String?) 
             OutlinedTextField(expiry, { expiry = it }, label = { Text("Scadenza (facoltativa)") }, placeholder = { Text("2027-03") }, singleLine = true)
         }
     }, confirmButton = {
-        Button(enabled = name.isNotBlank(), onClick = { onSave(name.trim(), expiry.trim().ifEmpty { null }) }) { Text("Salva farmaco") }
+        PressButton(enabled = name.isNotBlank(), onClick = { onSave(name.trim(), expiry.trim().ifEmpty { null }) }) { Text("Salva farmaco") }
     }, dismissButton = { TextButton(onClick = onClose) { Text("Annulla") } })
 }
 
