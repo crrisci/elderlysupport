@@ -6,7 +6,7 @@ Oggi su `main` si può provare un’app Android che salva i farmaci inseriti a m
 
 ## Aspetto dell’app
 
-Il monogramma ES corsivo, su una tessera quadrata dagli angoli smussati, identifica l’app all’avvio e nel launcher Android. All’apertura, un gradiente con cerchi concentrici sfuma nella schermata Farmaci. I pulsanti principali reagiscono alla pressione e lo scanner si apre con una breve transizione. Con le animazioni di sistema disattivate si accede direttamente alla home. Il tema segue automaticamente la modalità chiara o scura del dispositivo. In modalità chiara lo sfondo è bianco freddo velato e le schede sono leggermente più luminose. In modalità scura lo sfondo diventa grafite e i testi diventano chiari. Il verde petrolio e il menta mantengono riconoscibili il logo e lo scanner in entrambe le modalità.
+Il monogramma ES corsivo compare su una tessera smussata all’avvio. Nel launcher le iniziali poggiano su un fondo petrolio uniforme che segue il contorno dell’icona di sistema. All’apertura, un gradiente con cerchi concentrici sfuma nella schermata Farmaci. I pulsanti principali reagiscono alla pressione e lo scanner si apre con una breve transizione. Con le animazioni di sistema disattivate si accede direttamente alla home. Il tema segue automaticamente la modalità chiara o scura del dispositivo. In modalità chiara lo sfondo è bianco freddo velato e le schede sono leggermente più luminose. In modalità scura lo sfondo diventa grafite e i testi diventano chiari. Il verde petrolio e il menta mantengono riconoscibili il logo e lo scanner in entrambe le modalità.
 
 ## Checklist del progetto
 
