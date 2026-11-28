@@ -4,6 +4,10 @@ Elderly Support è un progetto pensato per aiutare le persone anziane a riconosc
 
 Oggi su `main` si può provare un’app Android che salva i farmaci inseriti a mano o confermati dopo la scansione e invia una notifica di prova. La checklist segue il documento *Elderly Support — Requisiti minimi, consegne e milestone*. Spuntiamo una funzione quando è integrata su `main` e si può verificare dall’app.
 
+## Aspetto dell’app
+
+Il monogramma ES identifica l’app nella schermata Farmaci e nel launcher Android. Il tema segue automaticamente la modalità chiara o scura del dispositivo. In modalità chiara lo sfondo è bianco freddo velato e le schede sono leggermente più luminose. In modalità scura lo sfondo diventa grafite e i testi diventano chiari. Il verde petrolio e il menta mantengono riconoscibili il logo e lo scanner in entrambe le modalità.
+
 ## Checklist del progetto
 
 ### Farmaci e riconoscimento della confezione

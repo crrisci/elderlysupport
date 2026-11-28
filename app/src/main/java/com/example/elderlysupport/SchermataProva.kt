@@ -1,6 +1,9 @@
 package com.example.elderlysupport
 
 import android.content.Intent
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -58,12 +61,15 @@ fun SchermataProva() {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Box(Modifier.size(32.dp).background(Pine, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(17.dp, 5.dp).background(Mint))
-                        Box(Modifier.size(5.dp, 17.dp).background(Mint))
-                    }
-                    Text("Elderly Support", style = type.titleMedium)
+                Box(
+                    modifier = Modifier.size(48.dp).background(Pine, RoundedCornerShape(13.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.es_monogram),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.width(36.dp)
+                    )
                 }
             }
             item { Text("I miei farmaci", Modifier.padding(top = 8.dp), style = type.headlineLarge) }
